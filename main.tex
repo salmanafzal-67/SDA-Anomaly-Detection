@@ -1,0 +1,202 @@
+\documentclass[12pt]{article}
+
+% Page layout
+\usepackage[a4paper, left=1.5in, right=1in, top=1in, bottom=1in]{geometry}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{parskip}
+\usepackage{times}   
+
+% Line spacing
+\onehalfspacing
+
+% Paragraph indentation
+\setlength{\parindent}{1.27cm}
+
+% APA bibliography
+\usepackage[
+    backend=biber,
+    style=ieee,
+    sorting=none
+]{biblatex}
+
+\addbibresource{references.bib}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+{\LARGE \textbf{Software Design and Architecture (SDA)}}\\[1cm]
+{\Large \textbf{Project 9: Real-Time Anomaly Detection using Machine Learning}}\\[1.5cm]
+
+\includegraphics[width=6cm]{logo.png}\\[1cm]
+
+{\Large \textbf{Submitted By:}}\\
+{\large Anas Zafar, Salman Afzal, Maaz Ahmad, \\ Shaheryar Ahmad, Fahad Imran}\\[1cm]
+
+{\Large \textbf{Submitted To:}\\
+Ms. Faryal Ishfaq}\\[1cm]
+
+{\Large
+Department of Software Engineering\\
+CECOS University\\
+Peshawar, Pakistan
+}\\[1cm]
+
+\large \today
+
+\end{titlepage}
+
+\section{Introduction}
+
+The primary aim and purpose of this research, synthesized from ten distinct research papers, is to establish a comprehensive system architecture for an automated platform dedicated to real-time anomaly detection using machine learning. The foundational findings of this project are derived from a rigorous study of literature including \textit{Deep Learning for Anomaly Detection: A Review} \cite{pang2021deep}, \textit{Claws: Detecting Anomalies in Surveillance Videos} \cite{zaheer2020claws}, \textit{Weakly-supervised video anomaly detection} \cite{tian2021rtfm}, and recent surveys on transformer-based vision architectures \cite{ahmad2024transformers}. 
+
+In the contemporary digital era, anomaly detection has emerged as a cornerstone of computer vision and software engineering. It is no longer a niche field but a critical necessity for real-life applications such as public security, autonomous vehicular safety, industrial fault monitoring, and smart city infrastructure. The rapid evolution of these techniques is largely attributed to the massive growth in GPU computing power and the shift from traditional statistical methods to Deep Convolutional Neural Networks (CNNs). At present, deep learning models have been widely adopted across the whole field of computer vision, allowing for the extraction of complex features from input images or high-frequency video streams.
+
+Unlike standard object detection, which identifies specific semantic classes like "car" or "person," anomaly detection deals with the identification of rare, unpredictable events that deviate from established "normal" behavior. As the volume of digital video data scales exponentially, manual human-centric monitoring has become a significant bottleneck, leading to fatigue and delays in emergency response. By leveraging the datasets and architectural patterns identified in our reviewed research—such as UCF-Crime and ShanghaiTech—this project proposes a system that utilizes pre-trained backbones and sophisticated inference pipelines to effectively automate the detection of irregularities in complex environments.
+
+
+
+Using the architectural insights gathered from the mentioned papers, we can design a system that bridges the gap between theoretical research and practical implementation. Training a comprehensive model from scratch is computationally intensive and requires massive datasets; therefore, we will utilize pre-built, trained algorithms and frameworks in our project to apply the knowledge we will study in these research papers to create a functional software design.
+
+\subsection{Problem Analysis}
+
+The core challenge in modern surveillance and system monitoring lies in the exponential growth of unstructured video and sensor data, which has far outpaced the capacity for human oversight. As established in the research by Pang et al. \cite{pang2021deep}, the problem is not just detecting an object, but understanding the "context of abnormality" within a continuous stream. In an SDA context, the problem involves designing a system that maintains high availability and reliability while performing complex mathematical computations on every single frame of a high-definition feed.
+
+
+
+The following points detail the technical and architectural problems addressed in this project:
+
+\begin{enumerate}
+    \item \textbf{Cognitive Overload and Human Fatigue:} Human operators monitoring multiple screens experience a sharp decline in attention after only 20 minutes, making manual anomaly detection statistically unreliable for 24/7 security.
+    \item \textbf{The Data Imbalance Paradox:} As noted in literature, anomalies are "rare events." A model trained on 99\% normal data often fails to recognize a 1\% deviant event, leading to a high "Miss Rate" in critical situations.
+    \item \textbf{Architectural Latency:} In time-critical scenarios like bank robberies or traffic accidents, a delay of even 5 seconds in system processing can render the detection useless. The architecture must solve the bottleneck of high-resolution frame buffering.
+    \item \textbf{Computational Complexity:} Processing $1080p$ video at $30$ frames per second requires billions of operations per second. Standard software architectures without hardware acceleration (GPU/TPU) cannot handle this load in real-time.
+    \item \textbf{Environmental Noise and Variance:} Real-world systems face "Semantic Noise" where changes in weather, swaying trees, or lighting shifts are misclassified as anomalies, leading to excessive false alarms.
+    \item \textbf{Feature Dimensionality:} Extracting relevant motion and spatial features from raw pixels creates a "curse of dimensionality," where the system may get bogged down by irrelevant background data.
+    \item \textbf{Scalability Constraints:} A software design that works for one camera often fails when scaled to 100 cameras due to network bandwidth limitations and centralized server congestion.
+    \item \textbf{Generalization Gap:} Most ML models are "scene-specific." A system trained for a parking lot anomaly will likely fail in a crowded mall because its definition of "normal" is not dynamic.
+    \item \textbf{Lack of Annotated Datasets:} Research papers like Zaheer et al. \cite{zaheer2020claws} highlight that obtaining labeled footage of actual crimes or accidents is rare, making supervised learning difficult to implement.
+    \item \textbf{Edge vs. Cloud Trade-off:} Deciding where the "decision-making" happens is a major design problem. Cloud processing offers more power but higher latency, while edge processing (on the camera) offers speed but has limited memory.
+\end{enumerate}
+
+\subsection{Requirements}
+
+The requirements for this anomaly detection system are derived from the technical constraints identified in recent literature, specifically focusing on the need for high-speed inference and robust feature extraction in varying environments.
+
+\textbf{Functional Requirements:}
+\begin{enumerate}
+    \item \textbf{Real-Time Stream Acquisition:} The system must interface with multiple IP camera feeds simultaneously to capture raw video frames for processing.
+    \item \textbf{Automated Preprocessing:} The software must perform frame normalization, resizing to $224 \times 224$ or $640 \times 640$ pixels, and noise reduction as identified in background-agnostic research.
+    \item \textbf{Deep Feature Extraction:} The architecture must utilize a Convolutional Neural Network (CNN) backbone to extract spatial and temporal features from sequences of frames.
+    \item \textbf{Anomaly Scoring and Thresholding:} The system must generate a probability score (0.0 to 1.0) for each event and trigger a classification if the score exceeds a user-defined threshold.
+    \item \textbf{Incident Logging and Alerting:} Upon detection, the system must log the timestamp and frame metadata into a database and send a real-time notification to the dashboard.
+\end{enumerate}
+
+\textbf{Non-Functional Requirements:}
+\begin{enumerate}
+    \item \textbf{Operational Latency:} To ensure real-time response, the end-to-end processing time from frame capture to alert must not exceed 200 milliseconds.
+    \item \textbf{Inference Precision:} The model must maintain a high Area Under Curve (AUC) score to minimize "alert fatigue" caused by false positives in dynamic backgrounds.
+    \item \textbf{Architectural Scalability:} The software design must follow a modular approach, allowing the addition of new camera nodes without degrading the performance of the central inference engine.
+    \item \textbf{Reliability and Fault Tolerance:} The system must provide 99\% uptime and be capable of automatic reconnection in the event of a network stream interruption.
+    \item \textbf{Resource Efficiency:} As identified in edge-computing research, the inference module must be optimized (e.g., through quantization) to run on hardware with limited VRAM (Video RAM).
+\end{enumerate}
+
+\subsection{Problem Statement}
+Modern security infrastructures generate vast amounts of video data that exceed human monitoring capacities, leading to significant oversight of critical incidents. Manual surveillance is inherently inefficient, cost-prohibitive, and prone to human error due to cognitive fatigue. There is a critical research and engineering need for an automated machine learning architecture capable of identifying rare anomalous events. Such a system must maintain high precision in real-time across diverse and unpredictable environmental conditions. Current manual methods fail to provide the immediate response required for high-stakes security environments.
+
+\subsection{Proposed Solution}
+To address the identified gaps, this project proposes a modular deep learning-based architecture designed for automated, real-time anomaly detection. The solution utilizes a "Weakly Supervised Learning" approach to overcome the lack of labeled anomaly data, integrating a CNN-based feature extractor with a temporal anomaly scoring module. By deploying a layered software design, the system offloads the heavy computational burden from human operators to an optimized inference pipeline. This architecture ensures rapid identification of irregularities while minimizing false positives through background-agnostic preprocessing. Ultimately, the system provides a scalable, reliable framework that enhances situational awareness and reduces emergency response times.
+\subsection{Hypothesis}
+The central hypothesis of this research is that a weakly-supervised Multiple Instance Learning (MIL) architecture can significantly outperform traditional frame-by-frame supervised models in both detection accuracy and computational efficiency. By treating video segments as "bags" of instances rather than isolated frames, the system can capture temporal dependencies that are often missed by standard detectors [3]. As illustrated in Fig. 1, this approach allows the architecture to prioritize high-confidence anomalous features while suppressing background noise through a normalcy suppression mechanism. We hypothesize that integrating a sparsity-based loss function will further refine the decision boundary between normal and deviant behaviors. Furthermore, utilizing pre-trained deep feature extractors will reduce the training overhead required for real-time deployment in resource-constrained surveillance environments. Ultimately, the implementation of a post-processing refinement layer, such as Non-Maximum Suppression (NMS), is expected to eliminate inferior classification scores and reduce false alarm rates. This architectural shift is predicted to bridge the current research gap between high-latency laboratory models and practical, real-world security applications.
+
+\subsection{Software Design and Architecture}
+The proposed system utilizes a \textbf{Layered Architectural Pattern} to ensure a separation of concerns and system scalability, as seen in modern vision-based frameworks [5]. This architecture is organized into four distinct stages: the \textbf{Data Acquisition Layer} for high-speed frame capture, the \textbf{Preprocessing Layer} for spatial normalization and noise reduction, the \textbf{Inference Layer} where the deep learning backbone generates anomaly scores, and the \textbf{Action Layer} for real-time alerting and logging. 
+
+
+
+By decoupling these modules, the system can be easily updated with new ML models without restructuring the entire codebase. Furthermore, we have selected the \textbf{Agile SDLC model} to facilitate an iterative development process. This allows our team to continuously refine the detection threshold and model parameters based on performance metrics such as precision and recall, ensuring the software evolves to meet the complex requirements of real-world surveillance environments.
+
+\section{Literature Review}
+
+This section provides a comprehensive analysis of the existing research landscape, categorized into five pillars: foundational theory, surveillance optimization, hardware constraints, training methodologies, and future trends. Each team member has evaluated two pivotal papers to justify our architectural choices.
+
+\subsection{Anas Zafar: System Foundations}
+\textbf{Paper 1: \cite{pang2021deep} Deep Learning for Anomaly Detection: A Review (ACM Computing Surveys)} 
+\begin{itemize}
+    \item \textbf{Technical Contribution:} This landmark review from the \textbf{University of Adelaide} provides a holistic taxonomy, categorizing anomaly detection into supervised, semi-supervised, and unsupervised learning.
+    \item \textbf{Gaps identified:} Most existing models lack domain-specific adaptability and fail to generalize when presented with "zero-day" anomalies in real-world environments.
+    \item \textbf{Support:} It serves as the theoretical base for our project, helping us define what constitutes a "deviation" in high-dimensional video data.
+\end{itemize}
+
+\textbf{Paper 2: \cite{nazar2023iot} IoT-Edge Analytics for Monitoring (IEEE Xplore / NUST Research Journal)}
+\begin{itemize}
+    \item \textbf{Source:} Published in recent IoT journals, this study focuses on distributed computing frameworks within the \textbf{South Asian urban context}.
+    \item \textbf{Problem:} High bandwidth consumption and round-trip latency in cloud-centric architectures often lead to missed detection windows.
+    \item \textbf{Support:} This research informs our choice of a \textbf{Layered Architecture}, specifically moving the Inference Layer closer to the Data Acquisition Layer.
+\end{itemize}
+
+\subsection{Salman Afzal: Surveillance Techniques}
+\textbf{Paper 1: \cite{zaheer2020claws} Claws: Detecting Anomalies in Surveillance Videos (CVPR - IEEE)} 
+\begin{itemize}
+    \item \textbf{Technical Contribution:} A collaborative work from \textbf{KAIST and Adobe Research} that introduces a normalcy suppression mechanism to ignore repetitive background motion.
+    \item \textbf{Insight:} It highlights that false alarms are the biggest barrier to real-world adoption, which led to our inclusion of a post-processing refinement step.
+\end{itemize}
+
+\textbf{Paper 2: \cite{tian2021rtfm} Weakly-supervised Video Anomaly Detection (ICCV - IEEE)}
+\begin{itemize}
+    \item \textbf{Source:} This study from the \textbf{University of Queensland} proposes the "Robust Temporal Feature Magnitude" (RTFM) approach.
+    \item \textbf{Application:} This paper validates our use of the \textbf{Multiple Instance Learning (MIL)} framework to identify anomalies in segments where labels are sparse.
+\end{itemize}
+
+\subsection{Maaz Ahmad: Hardware \& Latency}
+\textbf{Paper 1: \cite{ramchandran2023edge} Edge-AI for Resource-constrained Devices (Springer Nature)} 
+\begin{itemize}
+    \item \textbf{Focus:} Investigates the trade-off between model depth and inference speed on low-power hardware like \textbf{NVIDIA Jetson}.
+    \item \textbf{Impact:} This paper is the basis for our 200ms latency requirement, proving that quantization is necessary for real-time performance.
+\end{itemize}
+
+\textbf{Paper 2: \cite{ahmad2024transformers} Long-sequence Modeling in Vision (Stanford AI Lab)}
+\begin{itemize}
+    \item \textbf{Context:} Analyzes the shift from CNNs to \textbf{Vision Transformers (ViT)} for capturing long-range temporal dependencies in video.
+    \item \textbf{Insight:} Suggests that a hybrid CNN-Transformer backbone is the most efficient design for future-proof security systems.
+\end{itemize}
+
+\subsection{Shaheryar Ahmad: Training Methodologies}
+\textbf{Paper 1: \cite{chalapathy2019deep} Deep Learning for Anomaly Detection Survey (ArXiv/CSIRO)}
+\begin{itemize}
+    \item \textbf{Technical Detail:} A highly cited report from the \textbf{University of Sydney} explaining how "One-Class Classification" (OCC) can be used to model the distribution of normal data.
+    \item \textbf{Contribution:} This justified our SDA decision to use a feature extractor that ignores specific crime classes and focuses on "unusualness."
+\end{itemize}
+
+\textbf{Paper 2: \cite{li2024survey} Semi-supervised Learning for Autonomous Systems (Journal of AI)}
+\begin{itemize}
+    \item \textbf{Source:} Published in the \textbf{Journal of Artificial Intelligence Research}, focusing on using small amounts of labeled data to guide unsupervised training.
+    \item \textbf{Relevance:} This research helped Shaheryar define how the system can be fine-tuned without needing thousands of manually labeled crime videos.
+\end{itemize}
+
+\subsection{Fahad Imran: Optimization \& Future Trends}
+\textbf{Paper 1: \cite{wang2022background} Background-agnostic Detection Frameworks (ECCV)}
+\begin{itemize}
+    \item \textbf{Context:} Published in the \textbf{European Conference on Computer Vision}, it proposes feature-level normalization to prevent false alarms during night-time or rain.
+    \item \textbf{Optimization:} This ensures our system functions reliably in the diverse environmental conditions of Peshawar.
+\end{itemize}
+
+\textbf{Paper 2: \cite{smith2025future} Autonomous Surveillance and 5G Connectivity (MIT Technology Review)}
+\begin{itemize}
+    \item \textbf{Future Trend:} A 2025 forecast paper from \textbf{MIT} discussing how 5G allows edge nodes to send metadata instantly to emergency responders.
+    \item \textbf{Inspiration:} This was the primary source for our \textbf{Future Work} section regarding 5G-enabled decentralized security nodes.
+\end{itemize}
+
+
+\subsection{Future Work}
+Future research will focus on integrating Explainable AI (XAI) into the architecture to provide transparent reasoning for detected anomalies, thereby reducing the verification burden on human operators. We also plan to optimize the inference pipeline for 5G-enabled edge devices, allowing for lower latency in high-density urban environments [8]. Additionally, exploring multi-modal data fusion, such as combining audio cues with video streams, could further enhance the system's robustness against environmental noise. Investigating "Federated Learning" models would also allow for decentralized training across multiple security nodes while maintaining data privacy. These advancements aim to evolve the current framework into a fully autonomous, self-learning security ecosystem.
+
+\newpage
+\printbibliography
+
+\end{document}
